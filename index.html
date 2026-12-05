@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MELTY — Six Flavour Universes</title>
+<meta name="description" content="MELTY — an interactive ice cream universe. Six flavours, six worlds. Swipe through them all.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg1:#ffd7e6; --bg2:#ffb3cd; --accent:#c21847; --ink:#57102a;
+    --scoop1:#ff8fab; --scoop2:#ff6b93; --scoop3:#e75480;
+    --chip:rgba(255,255,255,.45);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    font-family:'Inter',system-ui,sans-serif;color:var(--ink);
+    overflow:hidden;background:linear-gradient(160deg,var(--bg1),var(--bg2));
+    transition:color .6s ease;user-select:none;
+  }
+  .stage{position:relative;width:100vw;height:100dvh;overflow:hidden;cursor:grab}
+  .stage:active{cursor:grabbing}
+
+  /* ---------- header ---------- */
+  header{
+    position:absolute;top:0;left:0;right:0;z-index:30;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:22px clamp(20px,4vw,54px);
+  }
+  .logo{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.14em;font-size:15px}
+  .logo .dot{width:26px;height:26px;border-radius:50% 50% 50% 4px;background:var(--accent);transform:rotate(45deg);transition:background .6s}
+  nav{display:flex;gap:clamp(16px,3vw,38px);font-size:13px;font-weight:600;letter-spacing:.06em}
+  nav a{color:var(--ink);text-decoration:none;opacity:.75;transition:opacity .3s}
+  nav a:hover{opacity:1}
+  .cta{
+    border:none;cursor:pointer;font:inherit;font-weight:700;font-size:13px;letter-spacing:.04em;
+    padding:11px 22px;border-radius:999px;background:var(--accent);color:#fff;
+    transition:background .6s,transform .2s;box-shadow:0 10px 24px rgba(0,0,0,.16);
+  }
+  .cta:hover{transform:translateY(-2px)}
+  @media(max-width:760px){nav{display:none}}
+
+  /* ---------- giant word ---------- */
+  .giant{
+    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:1;
+    pointer-events:none;overflow:hidden;
+  }
+  .giant span{
+    font-family:'Anton',sans-serif;font-size:clamp(90px,17.5vw,300px);line-height:.9;
+    letter-spacing:.01em;color:rgba(255,255,255,.55);white-space:nowrap;
+    text-transform:uppercase;will-change:transform;
+  }
+
+  /* ---------- floaters ---------- */
+  .floaters{position:absolute;inset:0;z-index:2;pointer-events:none}
+  .floater{position:absolute;will-change:transform;filter:drop-shadow(0 14px 18px rgba(0,0,0,.14))}
+  .floater .shape{width:100%;height:100%}
+  .shape.berry{border-radius:50%;background:radial-gradient(circle at 32% 30%,rgba(255,255,255,.85),transparent 42%),var(--fc)}
+  .shape.leaf{border-radius:0 60% 0 60%;background:linear-gradient(135deg,var(--fc),rgba(0,0,0,.14))}
+  .shape.cube{border-radius:22%;background:linear-gradient(145deg,rgba(255,255,255,.5),transparent 45%),var(--fc)}
+  .shape.spark{background:var(--fc);clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
+  .shape.drop{border-radius:50% 50% 50% 4px;transform:rotate(45deg);background:radial-gradient(circle at 35% 35%,rgba(255,255,255,.8),transparent 45%),var(--fc)}
+
+  /* ---------- cone ---------- */
+  .cone-wrap{
+    position:absolute;z-index:5;left:50%;top:52%;transform:translate(-50%,-50%);
+    width:clamp(250px,34vmin,400px);pointer-events:none;
+    filter:drop-shadow(0 34px 34px rgba(0,0,0,.20));
+  }
+  .cone-wrap svg{width:100%;height:auto;display:block;overflow:visible}
+  .scoop-a{fill:var(--scoop1)} .scoop-b{fill:var(--scoop2)} .scoop-c{fill:var(--scoop3)}
+  .scoop-a,.scoop-b,.scoop-c{transition:fill .6s ease}
+  .shadow-blob{
+    position:absolute;z-index:4;left:50%;top:84%;transform:translateX(-50%);
+    width:clamp(180px,26vmin,300px);height:34px;border-radius:50%;
+    background:radial-gradient(ellipse at center,rgba(0,0,0,.22),transparent 68%);
+  }
+
+  /* ---------- info ---------- */
+  .info{position:absolute;z-index:10;left:clamp(20px,4.5vw,64px);top:50%;transform:translateY(-50%);max-width:340px}
+  .kicker{font-size:12px;font-weight:800;letter-spacing:.28em;opacity:.65;margin-bottom:14px}
+  .info h1{font-family:'Anton',sans-serif;font-weight:400;font-size:clamp(38px,4.6vw,62px);line-height:1.02;text-transform:uppercase;margin-bottom:16px}
+  .info p{font-size:15px;line-height:1.65;opacity:.82;margin-bottom:20px;max-width:300px}
+  .tags{display:flex;flex-wrap:wrap;gap:8px}
+  .tag{font-size:12px;font-weight:600;padding:7px 14px;border-radius:999px;background:var(--chip);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.5)}
+
+  .meta{position:absolute;z-index:10;right:clamp(20px,4.5vw,64px);top:50%;transform:translateY(-50%);text-align:right;font-size:12.5px;line-height:2}
+  .meta b{display:block;font-size:11px;letter-spacing:.24em;opacity:.55;font-weight:800}
+  .meta span{font-weight:600}
+  @media(max-width:900px){.meta{display:none}}
+  @media(max-width:760px){
+    .info{top:auto;bottom:118px;transform:none;max-width:78vw}
+    .info p{display:none}
+    .cone-wrap{top:42%}
+    .shadow-blob{top:70%}
+  }
+
+  /* ---------- controls ---------- */
+  .controls{position:absolute;z-index:20;left:clamp(20px,4.5vw,64px);bottom:38px;display:flex;align-items:center;gap:16px}
+  .arrow{
+    width:54px;height:54px;border-radius:50%;border:none;cursor:pointer;
+    background:var(--accent);color:#fff;font-size:20px;line-height:1;
+    display:grid;place-items:center;transition:background .6s,transform .2s;
+    box-shadow:0 12px 26px rgba(0,0,0,.18);
+  }
+  .arrow:hover{transform:scale(1.08)}
+  .arrow:active{transform:scale(.96)}
+  .pager{font-family:'Anton',sans-serif;font-size:22px;letter-spacing:.08em}
+  .pager small{font-size:14px;opacity:.55}
+  .dots{position:absolute;z-index:20;right:clamp(20px,4.5vw,64px);bottom:58px;display:flex;gap:9px}
+  .dots button{
+    width:9px;height:9px;border-radius:99px;border:none;cursor:pointer;padding:0;
+    background:rgba(255,255,255,.55);transition:all .4s;
+  }
+  .dots button.on{width:30px;background:var(--accent)}
+  .hint{
+    position:absolute;z-index:20;left:50%;bottom:40px;transform:translateX(-50%);
+    font-size:11px;font-weight:700;letter-spacing:.3em;opacity:.5;white-space:nowrap;
+  }
+  @media(max-width:760px){.hint{display:none}.dots{bottom:52px}}
+
+  .toast{
+    position:absolute;z-index:40;left:50%;top:96px;
+    background:rgba(20,12,16,.88);color:#fff;font-size:13.5px;font-weight:600;
+    padding:12px 22px;border-radius:999px;opacity:0;pointer-events:none;white-space:nowrap;
+  }
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <header>
+    <div class="logo"><span class="dot"></span>MELTY</div>
+    <nav>
+      <a href="#" data-go="0">Flavours</a>
+      <a href="#" data-go="2">Factory</a>
+      <a href="#" data-go="4">Build</a>
+      <a href="#" data-go="5">Collection</a>
+    </nav>
+    <button class="cta" id="ctaBtn">Build a scoop</button>
+  </header>
+
+  <div class="giant"><span id="giantWord">STRAWBERRY</span></div>
+  <div class="floaters" id="floaters"></div>
+  <div class="shadow-blob"></div>
+
+  <div class="cone-wrap" id="coneWrap">
+    <svg viewBox="0 0 300 460" aria-label="Ice cream cone">
+      <defs>
+        <pattern id="waffle" width="26" height="26" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <rect width="26" height="26" fill="#e0a458"/>
+          <path d="M0 0H26M0 13H26M0 0V26M13 0V26" stroke="#b97c33" stroke-width="4"/>
+        </pattern>
+        <linearGradient id="coneShade" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="rgba(0,0,0,.18)"/>
+          <stop offset=".35" stop-color="rgba(0,0,0,0)"/>
+          <stop offset="1" stop-color="rgba(0,0,0,.22)"/>
+        </linearGradient>
+      </defs>
+      <!-- cone -->
+      <path d="M78 238 L150 448 L222 238 Z" fill="url(#waffle)"/>
+      <path d="M78 238 L150 448 L222 238 Z" fill="url(#coneShade)"/>
+      <ellipse cx="150" cy="238" rx="74" ry="14" fill="#c98a3e"/>
+      <!-- bottom scoop -->
+      <path class="scoop-c" d="M62 238 a88 62 0 1 1 176 0 c0 16 -14 22 -24 14 c-8 14 -26 16 -36 4 c-8 14 -28 14 -36 0 c-10 12 -28 10 -36 -4 c-10 8 -24 2 -24 -14 Z"/>
+      <!-- middle scoop -->
+      <path class="scoop-b" d="M78 168 a72 54 0 1 1 144 0 c0 14 -12 19 -20 12 c-7 12 -22 13 -30 3 c-7 12 -24 12 -31 0 c-8 10 -23 9 -30 -3 c-8 7 -20 2 -20 -12 Z"/>
+      <!-- top scoop -->
+      <path class="scoop-a" d="M96 104 a54 46 0 1 1 108 0 c0 12 -10 16 -17 10 c-6 10 -19 11 -26 2 c-6 10 -20 10 -26 0 c-7 9 -20 8 -26 -2 c-7 6 -17 2 -17 -10 Z"/>
+      <!-- highlights -->
+      <ellipse cx="118" cy="82" rx="20" ry="12" fill="rgba(255,255,255,.5)" transform="rotate(-24 118 82)"/>
+      <ellipse cx="104" cy="146" rx="24" ry="13" fill="rgba(255,255,255,.38)" transform="rotate(-24 104 146)"/>
+      <ellipse cx="92" cy="214" rx="26" ry="14" fill="rgba(255,255,255,.3)" transform="rotate(-24 92 214)"/>
+      <!-- cherry -->
+      <path d="M150 44 q14 -26 34 -30" fill="none" stroke="#5b8c3e" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="150" cy="52" r="17" fill="#d81b3a"/>
+      <circle cx="143" cy="45" r="5.5" fill="rgba(255,255,255,.75)"/>
+    </svg>
+  </div>
+
+  <section class="info" id="info">
+    <div class="kicker" id="kicker">UNIVERSE 01 / 06</div>
+    <h1 id="title">A little<br>berry magic.</h1>
+    <p id="desc">Fresh strawberries swirled through pillowy cream, finished with a glossy berry ripple in every bite.</p>
+    <div class="tags" id="tags"></div>
+  </section>
+
+  <aside class="meta" id="meta">
+    <div><b>TEXTURE</b><span id="mTexture">Silk cream</span></div>
+    <div><b>SCOOP</b><span id="mScoop">Triple stack</span></div>
+    <div><b>FINISH</b><span id="mFinish">Berry ripple</span></div>
+  </aside>
+
+  <div class="controls">
+    <button class="arrow" id="prevBtn" aria-label="Previous flavour">&#8592;</button>
+    <button class="arrow" id="nextBtn" aria-label="Next flavour">&#8594;</button>
+    <div class="pager"><span id="pageNow">01</span> <small>/ 06</small></div>
+  </div>
+  <div class="hint">DRAG OR SWIPE TO EXPLORE</div>
+  <div class="dots" id="dots"></div>
+  <div class="toast" id="toast">Added to your scoop stack</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script>
+const FLAVOURS = [
+  { word:"STRAWBERRY", title:"A little<br>berry magic.",
+    desc:"Fresh strawberries swirled through pillowy cream, finished with a glossy berry ripple in every bite.",
+    tags:["Ripe strawberry","Sweet cream","Berry ripple"],
+    meta:["Silk cream","Triple stack","Berry ripple"],
+    bg1:"#ffd7e6", bg2:"#ffabc6", accent:"#c21847", ink:"#57102a",
+    scoops:["#ff9ebb","#ff7096","#e75480"],
+    float:["#e75480","#ff8fab","#7fb069","#ffffff"], shapes:["berry","leaf","drop","spark"] },
+  { word:"PISTACHIO", title:"Nutty, calm,<br>royal.",
+    desc:"Slow-roasted Sicilian pistachios folded into cool cream with a whisper of sea salt and honey.",
+    tags:["Roasted pistachio","Sea salt","Wild honey"],
+    meta:["Dense cream","Triple stack","Nut crumble"],
+    bg1:"#e3f2d8", bg2:"#b7dd9e", accent:"#3e7a2e", ink:"#1e3a16",
+    scoops:["#cdeac0","#a3d18b","#7fb069"],
+    float:["#7fb069","#a3d18b","#e9c46a","#ffffff"], shapes:["cube","leaf","berry","spark"] },
+  { word:"CHOCOLATE", title:"Dark. Deep.<br>Dangerous.",
+    desc:"70% single-origin cacao churned slow until it pours like silk, with fudge rivers running through it.",
+    tags:["70% cacao","Fudge river","Cocoa nib"],
+    meta:["Velvet fudge","Triple stack","Cocoa dust"],
+    bg1:"#4a2c22", bg2:"#241109", accent:"#e8a04c", ink:"#f7e3cf",
+    scoops:["#8a5638","#6b3f24","#4a2a16"],
+    float:["#e8a04c","#a9713f","#f4d8b2","#ffffff"], shapes:["cube","drop","spark","berry"] },
+  { word:"MANGO", title:"Sunshine<br>in a scoop.",
+    desc:"Alphonso mangoes at peak ripeness, whipped into a golden cloud with a bright citrus lift.",
+    tags:["Alphonso mango","Citrus lift","Golden cloud"],
+    meta:["Airy sorbet-cream","Triple stack","Mango glaze"],
+    bg1:"#ffe9b8", bg2:"#ffc46b", accent:"#e06a00", ink:"#5c2e00",
+    scoops:["#ffd166","#ffb340","#f08c1e"],
+    float:["#f08c1e","#ffd166","#7fb069","#ffffff"], shapes:["cube","leaf","drop","spark"] },
+  { word:"BLUEBERRY", title:"Berries<br>in orbit.",
+    desc:"Wild blueberries bursting through vanilla cream, orbiting a deep violet core in every spoonful.",
+    tags:["Wild blueberry","Vanilla bean","Violet swirl"],
+    meta:["Silk cream","Triple stack","Berry burst"],
+    bg1:"#dcd6ff", bg2:"#a79bff", accent:"#4b2fb3", ink:"#22104f",
+    scoops:["#b8a9ff","#8f7bf0","#6a4fd0"],
+    float:["#6a4fd0","#a79bff","#7fb069","#ffffff"], shapes:["berry","spark","leaf","drop"] },
+  { word:"MINT", title:"Ice-cold<br>and clean.",
+    desc:"Fresh garden mint steeped overnight, churned glacier-smooth with shards of dark chocolate.",
+    tags:["Garden mint","Dark choc shards","Glacier smooth"],
+    meta:["Glacier cream","Triple stack","Choc shards"],
+    bg1:"#d2f4ea", bg2:"#8fe3cf", accent:"#0a7a64", ink:"#07332a",
+    scoops:["#a7ecd9","#6fd8bc","#3db894"],
+    float:["#3db894","#a7ecd9","#2e5e4e","#ffffff"], shapes:["leaf","cube","spark","berry"] },
+];
+
+const $ = id => document.getElementById(id);
+const stage = $("stage"), floatersEl = $("floaters"), dotsEl = $("dots");
+let idx = 0, animating = false;
+
+FLAVOURS.forEach((_, i) => {
+  const b = document.createElement("button");
+  b.setAttribute("aria-label", "Go to flavour " + (i + 1));
+  b.addEventListener("click", () => goTo(i, i > idx ? 1 : -1));
+  dotsEl.appendChild(b);
+});
+
+function buildFloaters(f) {
+  floatersEl.innerHTML = "";
+  const spots = [
+    [6,16],[14,66],[22,30],[30,82],[70,14],[82,34],[88,64],[76,84],
+    [38,10],[60,88],[12,44],[90,20],[66,44],[34,52]
+  ];
+  spots.forEach(([x, y], i) => {
+    const el = document.createElement("div");
+    el.className = "floater";
+    const size = 18 + Math.random() * 44;
+    el.style.cssText = `left:${x}%;top:${y}%;width:${size}px;height:${size}px;--fc:${f.float[i % f.float.length]}`;
+    el.dataset.depth = (0.4 + Math.random() * 1.1).toFixed(2);
+    const sh = document.createElement("div");
+    sh.className = "shape " + f.shapes[i % f.shapes.length];
+    sh.style.transform = `rotate(${Math.random() * 50 - 25}deg)`;
+    el.appendChild(sh);
+    floatersEl.appendChild(el);
+    gsap.fromTo(el, { scale: 0, opacity: 0 },
+      { scale: 1, opacity: .95, duration: .7, delay: i * .035, ease: "back.out(1.8)" });
+    gsap.to(el, { y: "+=" + (10 + Math.random() * 16), rotation: Math.random() * 24 - 12,
+      duration: 2.2 + Math.random() * 1.8, yoyo: true, repeat: -1, ease: "sine.inOut" });
+  });
+}
+
+function renderStatic(f) {
+  $("kicker").textContent = `UNIVERSE 0${idx + 1} / 06`;
+  $("title").innerHTML = f.title;
+  $("desc").textContent = f.desc;
+  $("tags").innerHTML = f.tags.map(t => `<span class="tag">${t}</span>`).join("");
+  $("mTexture").textContent = f.meta[0];
+  $("mScoop").textContent = f.meta[1];
+  $("mFinish").textContent = f.meta[2];
+  $("pageNow").textContent = "0" + (idx + 1);
+  [...dotsEl.children].forEach((d, i) => d.classList.toggle("on", i === idx));
+}
+
+function applyTheme(f, instant) {
+  const vars = {
+    "--bg1": f.bg1, "--bg2": f.bg2, "--accent": f.accent, "--ink": f.ink,
+    "--scoop1": f.scoops[0], "--scoop2": f.scoops[1], "--scoop3": f.scoops[2]
+  };
+  if (instant) gsap.set(document.documentElement, vars);
+  else gsap.to(document.documentElement, { ...vars, duration: .9, ease: "power2.inOut" });
+}
+
+function goTo(next, dir) {
+  if (animating || next === idx) return;
+  animating = true;
+  idx = (next + FLAVOURS.length) % FLAVOURS.length;
+  const f = FLAVOURS[idx];
+  const tl = gsap.timeline({ onComplete: () => animating = false });
+
+  tl.to("#info, #meta", { x: -34 * dir, opacity: 0, duration: .32, ease: "power2.in" }, 0)
+    .to("#giantWord", { xPercent: -14 * dir, opacity: 0, duration: .38, ease: "power2.in" }, 0)
+    .to("#coneWrap", { x: -70 * dir, rotation: -5 * dir, duration: .38, ease: "power2.in" }, 0)
+    .add(() => {
+      applyTheme(f);
+      renderStatic(f);
+      buildFloaters(f);
+      $("giantWord").textContent = f.word;
+      gsap.set("#giantWord", { xPercent: 14 * dir });
+      gsap.set("#info, #meta", { x: 34 * dir });
+      gsap.set("#coneWrap", { x: 70 * dir, rotation: 5 * dir });
+    })
+    .to("#giantWord", { xPercent: 0, opacity: 1, duration: .75, ease: "power3.out" })
+    .to("#coneWrap", { x: 0, rotation: 0, duration: .8, ease: "elastic.out(1, .62)" }, "<")
+    .to("#info, #meta", { x: 0, opacity: 1, duration: .55, ease: "power3.out" }, "<.12");
+}
+
+$("nextBtn").addEventListener("click", () => goTo(idx + 1, 1));
+$("prevBtn").addEventListener("click", () => goTo(idx - 1, -1));
+document.querySelectorAll("nav a").forEach(a =>
+  a.addEventListener("click", e => { e.preventDefault(); goTo(+a.dataset.go, 1); }));
+window.addEventListener("keydown", e => {
+  if (e.key === "ArrowRight") goTo(idx + 1, 1);
+  if (e.key === "ArrowLeft") goTo(idx - 1, -1);
+});
+
+/* drag / swipe */
+let startX = null;
+stage.addEventListener("pointerdown", e => startX = e.clientX);
+stage.addEventListener("pointerup", e => {
+  if (startX === null) return;
+  const dx = e.clientX - startX;
+  if (dx < -55) goTo(idx + 1, 1);
+  else if (dx > 55) goTo(idx - 1, -1);
+  startX = null;
+});
+
+/* mouse parallax */
+stage.addEventListener("pointermove", e => {
+  if (animating) return;
+  const nx = e.clientX / innerWidth - .5, ny = e.clientY / innerHeight - .5;
+  gsap.to("#coneWrap", { x: nx * 22, duration: .8, ease: "power2.out", overwrite: "auto" });
+  gsap.to("#giantWord", { x: nx * -30, duration: 1, ease: "power2.out", overwrite: "auto" });
+  document.querySelectorAll(".floater").forEach(el => {
+    const d = parseFloat(el.dataset.depth || 1);
+    gsap.to(el, { x: nx * 34 * d, duration: .9, ease: "power2.out", overwrite: "auto" });
+  });
+});
+
+/* idle cone bob (starts after intro) */
+gsap.to("#coneWrap", { y: -14, duration: 2.4, yoyo: true, repeat: -1, ease: "sine.inOut", delay: 1.7 });
+gsap.set("#toast", { xPercent: -50, y: -16 });
+
+/* CTA toast */
+$("ctaBtn").addEventListener("click", () => {
+  const f = FLAVOURS[idx];
+  $("toast").textContent = f.word.charAt(0) + f.word.slice(1).toLowerCase() + " added to your scoop stack";
+  gsap.timeline()
+    .to("#toast", { opacity: 1, y: 0, duration: .35, ease: "power2.out" })
+    .to("#toast", { opacity: 0, y: -14, duration: .4, ease: "power2.in", delay: 1.6 });
+  gsap.fromTo("#coneWrap", { scale: 1 }, { scale: 1.06, duration: .16, yoyo: true, repeat: 1, ease: "power2.out" });
+});
+
+/* intro */
+applyTheme(FLAVOURS[0], true);
+renderStatic(FLAVOURS[0]);
+buildFloaters(FLAVOURS[0]);
+gsap.from("header", { y: -40, opacity: 0, duration: .8, ease: "power3.out" });
+gsap.from("#giantWord", { yPercent: 26, opacity: 0, duration: 1, ease: "power3.out", delay: .1 });
+gsap.from("#coneWrap", { y: 90, opacity: 0, duration: 1.1, ease: "elastic.out(1, .6)", delay: .25 });
+gsap.from("#info, #meta, .controls, .dots, .hint", { y: 34, opacity: 0, duration: .8, stagger: .08, ease: "power3.out", delay: .45 });
+</script>
+</body>
+</html>
