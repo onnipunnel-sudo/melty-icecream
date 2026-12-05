@@ -111,6 +111,18 @@
     font-size:13.5px;font-weight:600;padding:12px 22px;border-radius:999px;opacity:0;pointer-events:none;white-space:nowrap;
   }
 
+  .hero-photo{
+    position:absolute;z-index:5;left:50%;top:52%;transform:translate(-50%,-50%);
+    width:clamp(270px,37vmin,430px);aspect-ratio:3/4;pointer-events:none;
+  }
+  .hp-inner{
+    position:relative;width:100%;height:100%;overflow:hidden;
+    border-radius:999px 999px 30px 30px;border:6px solid rgba(255,255,255,.65);
+    box-shadow:0 44px 80px rgba(0,0,0,.28);background:rgba(255,255,255,.3);
+  }
+  .hp-inner img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+  @media(max-width:760px){.hero-photo{top:40%}}
+
   /* ---------- marquee ---------- */
   .marquee{background:var(--cocoa);color:var(--cream);overflow:hidden;padding:18px 0;transform:rotate(-1.2deg) scale(1.02)}
   .marquee-track{display:flex;gap:0;width:max-content;animation:marq 22s linear infinite}
@@ -237,32 +249,11 @@
   <div class="floaters" id="floaters"></div>
   <div class="shadow-blob"></div>
 
-  <div class="cone-wrap" id="coneWrap">
-    <svg viewBox="0 0 300 460" aria-label="Ice cream cone">
-      <defs>
-        <pattern id="waffle" width="26" height="26" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-          <rect width="26" height="26" fill="#e0a458"/>
-          <path d="M0 0H26M0 13H26M0 0V26M13 0V26" stroke="#b97c33" stroke-width="4"/>
-        </pattern>
-        <linearGradient id="coneShade" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stop-color="rgba(0,0,0,.18)"/>
-          <stop offset=".35" stop-color="rgba(0,0,0,0)"/>
-          <stop offset="1" stop-color="rgba(0,0,0,.22)"/>
-        </linearGradient>
-      </defs>
-      <path d="M78 238 L150 448 L222 238 Z" fill="url(#waffle)"/>
-      <path d="M78 238 L150 448 L222 238 Z" fill="url(#coneShade)"/>
-      <ellipse cx="150" cy="238" rx="74" ry="14" fill="#c98a3e"/>
-      <path class="scoop-c" d="M62 238 a88 62 0 1 1 176 0 c0 16 -14 22 -24 14 c-8 14 -26 16 -36 4 c-8 14 -28 14 -36 0 c-10 12 -28 10 -36 -4 c-10 8 -24 2 -24 -14 Z"/>
-      <path class="scoop-b" d="M78 168 a72 54 0 1 1 144 0 c0 14 -12 19 -20 12 c-7 12 -22 13 -30 3 c-7 12 -24 12 -31 0 c-8 10 -23 9 -30 -3 c-8 7 -20 2 -20 -12 Z"/>
-      <path class="scoop-a" d="M96 104 a54 46 0 1 1 108 0 c0 12 -10 16 -17 10 c-6 10 -19 11 -26 2 c-6 10 -20 10 -26 0 c-7 9 -20 8 -26 -2 c-7 6 -17 2 -17 -10 Z"/>
-      <ellipse cx="118" cy="82" rx="20" ry="12" fill="rgba(255,255,255,.5)" transform="rotate(-24 118 82)"/>
-      <ellipse cx="104" cy="146" rx="24" ry="13" fill="rgba(255,255,255,.38)" transform="rotate(-24 104 146)"/>
-      <ellipse cx="92" cy="214" rx="26" ry="14" fill="rgba(255,255,255,.3)" transform="rotate(-24 92 214)"/>
-      <path d="M150 44 q14 -26 34 -30" fill="none" stroke="#5b8c3e" stroke-width="5" stroke-linecap="round"/>
-      <circle cx="150" cy="52" r="17" fill="#d81b3a"/>
-      <circle cx="143" cy="45" r="5.5" fill="rgba(255,255,255,.75)"/>
-    </svg>
+  <div class="hero-photo" id="heroPhoto">
+    <div class="hp-inner" id="heroPhotoInner">
+      <img id="hpA" src="assets/flavour-strawberry.jpg" alt="Flavour ice cream cone">
+      <img id="hpB" src="assets/flavour-pistachio.jpg" alt="" style="opacity:0">
+    </div>
   </div>
 
   <div class="info" id="info">
@@ -283,7 +274,7 @@
     <button class="arrow" id="nextBtn" aria-label="Next flavour">&#8594;</button>
     <div class="pager"><span id="pageNow">01</span> <small>/ 06</small></div>
   </div>
-  <div class="scroll-cue">SCROLL<i></i></div>
+  <div class="scroll-cue">SCROLL TO EXPLORE<i></i></div>
   <div class="dots" id="dots"></div>
   <div class="toast" id="toast">Added to your scoop stack</div>
 </section>
@@ -365,9 +356,10 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollToPlugin.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-gsap.registerPlugin(ScrollTrigger);
+gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
 
 const FLAVOURS = [
   { word:"STRAWBERRY", name:"Strawberry Cloud", title:"A little<br>berry magic.",
@@ -398,13 +390,13 @@ const FLAVOURS = [
     desc:"Wild blueberries bursting through vanilla cream, orbiting a deep violet core in every spoonful.",
     tags:["Wild blueberry","Vanilla bean","Violet swirl"], meta:["Silk cream","Triple stack","Berry burst"],
     bg1:"#dcd6ff", bg2:"#a79bff", accent:"#4b2fb3", ink:"#22104f",
-    scoops:["#b8a9ff","#8f7bf0","#6a4fd0"], img:null,
+    scoops:["#b8a9ff","#8f7bf0","#6a4fd0"], img:"assets/flavour-blueberry.jpg",
     float:["#6a4fd0","#a79bff","#7fb069","#ffffff"], shapes:["berry","spark","leaf","drop"] },
   { word:"MINT", name:"Mint Glacier", title:"Ice-cold<br>and clean.",
     desc:"Fresh garden mint steeped overnight, churned glacier-smooth with shards of dark chocolate.",
     tags:["Garden mint","Dark choc shards","Glacier smooth"], meta:["Glacier cream","Triple stack","Choc shards"],
     bg1:"#d2f4ea", bg2:"#8fe3cf", accent:"#0a7a64", ink:"#07332a",
-    scoops:["#a7ecd9","#6fd8bc","#3db894"], img:null,
+    scoops:["#a7ecd9","#6fd8bc","#3db894"], img:"assets/flavour-mint.jpg",
     float:["#3db894","#a7ecd9","#2e5e4e","#ffffff"], shapes:["leaf","cube","spark","berry"] },
 ];
 
@@ -420,7 +412,7 @@ $("marqueeTrack").innerHTML = marqHTML + marqHTML;
 FLAVOURS.forEach((_, i) => {
   const b = document.createElement("button");
   b.setAttribute("aria-label", "Go to flavour " + (i + 1));
-  b.addEventListener("click", () => goTo(i, i > idx ? 1 : -1));
+  b.addEventListener("click", () => scrollToFlavour(i));
   dotsEl.appendChild(b);
 });
 
@@ -465,33 +457,58 @@ function applyTheme(f, instant) {
   if (window.__glRecolor) window.__glRecolor(f);
 }
 
+let pendingIdx = null, hpFront = "hpA";
+FLAVOURS.forEach(f => { const im = new Image(); im.src = f.img; });
+function swapPhoto(f, dir) {
+  const back = hpFront === "hpA" ? "hpB" : "hpA";
+  const backEl = $(back), frontEl = $(hpFront);
+  backEl.src = f.img;
+  gsap.set(backEl, { zIndex: 2, opacity: 0, scale: 1.14, xPercent: 9 * dir, rotation: 2.5 * dir });
+  gsap.set(frontEl, { zIndex: 1 });
+  gsap.to(backEl, { opacity: 1, scale: 1, xPercent: 0, rotation: 0, duration: .85, ease: "power3.out" });
+  gsap.to(frontEl, { scale: .94, opacity: .0, duration: .85, ease: "power3.out" });
+  hpFront = back;
+}
 function goTo(next, dir) {
-  if (animating || next === idx) return;
+  next = (next + FLAVOURS.length) % FLAVOURS.length;
+  if (next === idx) return;
+  if (animating) { pendingIdx = next; return; }
   animating = true;
-  idx = (next + FLAVOURS.length) % FLAVOURS.length;
+  idx = next;
   const f = FLAVOURS[idx];
-  gsap.timeline({ onComplete: () => animating = false })
+  swapPhoto(f, dir);
+  gsap.timeline({ onComplete: () => {
+      animating = false;
+      if (pendingIdx !== null && pendingIdx !== idx) { const p = pendingIdx; pendingIdx = null; goTo(p, p > idx ? 1 : -1); }
+      else pendingIdx = null;
+    }})
     .to("#info, #meta", { x: -34 * dir, opacity: 0, duration: .32, ease: "power2.in" }, 0)
     .to("#giantWord", { xPercent: -14 * dir, opacity: 0, duration: .38, ease: "power2.in" }, 0)
-    .to("#coneWrap", { x: -70 * dir, rotation: -5 * dir, duration: .38, ease: "power2.in" }, 0)
+    .to("#heroPhoto", { x: -46 * dir, rotation: -3.5 * dir, duration: .38, ease: "power2.in" }, 0)
     .add(() => {
       applyTheme(f); renderStatic(f); buildFloaters(f);
       $("giantWord").textContent = f.word;
       gsap.set("#giantWord", { xPercent: 14 * dir });
       gsap.set("#info, #meta", { x: 34 * dir });
-      gsap.set("#coneWrap", { x: 70 * dir, rotation: 5 * dir });
+      gsap.set("#heroPhoto", { x: 46 * dir, rotation: 3.5 * dir });
     })
     .to("#giantWord", { xPercent: 0, opacity: 1, duration: .75, ease: "power3.out" })
-    .to("#coneWrap", { x: 0, rotation: 0, duration: .8, ease: "elastic.out(1, .62)" }, "<")
+    .to("#heroPhoto", { x: 0, rotation: 0, duration: .8, ease: "elastic.out(1, .62)" }, "<")
     .to("#info, #meta", { x: 0, opacity: 1, duration: .55, ease: "power3.out" }, "<.12");
 }
 
-$("nextBtn").addEventListener("click", () => goTo(idx + 1, 1));
-$("prevBtn").addEventListener("click", () => goTo(idx - 1, -1));
+let pinST = null;
+function scrollToFlavour(i) {
+  i = Math.max(0, Math.min(FLAVOURS.length - 1, i));
+  if (pinST) gsap.to(window, { scrollTo: pinST.start + (i / (FLAVOURS.length - 1)) * (pinST.end - pinST.start), duration: .95, ease: "power2.inOut" });
+  else goTo(i, i > idx ? 1 : -1);
+}
+$("nextBtn").addEventListener("click", () => scrollToFlavour(idx + 1));
+$("prevBtn").addEventListener("click", () => scrollToFlavour(idx - 1));
 window.addEventListener("keydown", e => {
   if (scrollY > innerHeight * .6) return;
-  if (e.key === "ArrowRight") goTo(idx + 1, 1);
-  if (e.key === "ArrowLeft") goTo(idx - 1, -1);
+  if (e.key === "ArrowRight") scrollToFlavour(idx + 1);
+  if (e.key === "ArrowLeft") scrollToFlavour(idx - 1);
 });
 
 /* hero drag — horizontal intent only, so vertical scroll still works */
@@ -500,7 +517,7 @@ hero.addEventListener("pointerdown", e => { startX = e.clientX; startY = e.clien
 hero.addEventListener("pointerup", e => {
   if (startX === null) return;
   const dx = e.clientX - startX, dy = e.clientY - startY;
-  if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) goTo(idx + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
+  if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) scrollToFlavour(idx + (dx < 0 ? 1 : -1));
   startX = startY = null;
 });
 
@@ -508,7 +525,7 @@ hero.addEventListener("pointerup", e => {
 hero.addEventListener("pointermove", e => {
   if (animating) return;
   const nx = e.clientX / innerWidth - .5;
-  gsap.to("#coneWrap", { x: nx * 22, duration: .8, ease: "power2.out", overwrite: "auto" });
+  gsap.to("#heroPhoto", { x: nx * 22, duration: .8, ease: "power2.out", overwrite: "auto" });
   gsap.to("#giantWord", { x: nx * -30, duration: 1, ease: "power2.out", overwrite: "auto" });
   document.querySelectorAll(".floater").forEach(el => {
     const d = parseFloat(el.dataset.depth || 1);
@@ -517,7 +534,7 @@ hero.addEventListener("pointermove", e => {
   if (window.__glMouse) window.__glMouse(nx, e.clientY / innerHeight - .5);
 });
 
-gsap.to("#coneWrap", { y: -14, duration: 2.4, yoyo: true, repeat: -1, ease: "sine.inOut", delay: 1.7 });
+gsap.to("#heroPhoto", { y: -14, duration: 2.4, yoyo: true, repeat: -1, ease: "sine.inOut", delay: 1.7 });
 gsap.set("#toast", { xPercent: -50, y: -16 });
 $("ctaBtn").addEventListener("click", () => {
   document.getElementById("builder").scrollIntoView({ behavior: "smooth" });
@@ -549,9 +566,7 @@ $("cardGrid").innerHTML = FLAVOURS.map((f, i) => `
 
 document.querySelectorAll("[data-card]").forEach(card => {
   card.addEventListener("click", () => {
-    const i = +card.dataset.card;
-    hero.scrollIntoView({ behavior: "smooth" });
-    setTimeout(() => goTo(i, i > idx ? 1 : -1), 450);
+    scrollToFlavour(+card.dataset.card);
   });
   /* 3D tilt */
   card.addEventListener("pointermove", e => {
@@ -678,8 +693,16 @@ document.querySelectorAll("[data-parallax]").forEach(img => {
 });
 gsap.to("#factoryWord", { xPercent: -32, ease: "none",
   scrollTrigger: { trigger: "#factory", start: "top bottom", end: "bottom top", scrub: true } });
-gsap.to("#giantWord", { yPercent: 30, opacity: .25, ease: "none",
-  scrollTrigger: { trigger: "#hero", start: "top top", end: "bottom top", scrub: true } });
+pinST = ScrollTrigger.create({
+  trigger: "#hero", start: "top top", end: "+=520%", pin: true, scrub: .55,
+  onUpdate: self => {
+    const pos = self.progress * (FLAVOURS.length - 1);
+    const target = Math.round(pos);
+    gsap.set("#heroPhotoInner", { rotation: (pos - target) * 5, scale: 1 - Math.abs(pos - target) * .045 });
+    gsap.set("#giantWord", { x: (pos - target) * -46 });
+    if (target !== idx) goTo(target, target > idx ? 1 : -1);
+  }
+});
 document.querySelectorAll("[data-count]").forEach(el => {
   const target = +el.dataset.count, obj = { v: 0 };
   gsap.to(obj, { v: target, duration: 1.6, ease: "power2.out",
@@ -695,7 +718,7 @@ renderStatic(FLAVOURS[0]);
 buildFloaters(FLAVOURS[0]);
 gsap.from("header", { y: -40, opacity: 0, duration: .8, ease: "power3.out" });
 gsap.from("#giantWord", { yPercent: 26, opacity: 0, duration: 1, ease: "power3.out", delay: .1 });
-gsap.from("#coneWrap", { y: 90, opacity: 0, duration: 1.1, ease: "elastic.out(1, .6)", delay: .25 });
+gsap.from("#heroPhoto", { y: 90, opacity: 0, duration: 1.1, ease: "elastic.out(1, .6)", delay: .25 });
 gsap.from("#info, #meta, .controls, .dots, .scroll-cue", { y: 34, opacity: 0, duration: .8, stagger: .08, ease: "power3.out", delay: .45 });
 </script>
 </body>
